@@ -8,7 +8,6 @@
    - 3D tilt on project cards + holographic profile card
    - Project category filter
    - Terminal modal overlay
-   - Contact form with validation + Supabase submission
    ========================================================================= */
 
 import * as THREE from "three";
@@ -21,20 +20,18 @@ import * as THREE from "three";
      ======================================================================= */
   var hero3d = document.getElementById("hero3d");
   if (hero3d) {
+    var width = hero3d.clientWidth || window.innerWidth;
+    var height = hero3d.clientHeight || window.innerHeight;
+
     var scene = new THREE.Scene();
-    var camera = new THREE.PerspectiveCamera(
-      60,
-      hero3d.clientWidth / hero3d.clientHeight,
-      0.1,
-      1000
-    );
+    var camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 1000);
     camera.position.z = 5;
 
     var renderer = new THREE.WebGLRenderer({
       alpha: true,
       antialias: true,
     });
-    renderer.setSize(hero3d.clientWidth, hero3d.clientHeight);
+    renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     hero3d.appendChild(renderer.domElement);
 
@@ -132,8 +129,8 @@ import * as THREE from "three";
     // --- Resize ---
     function resize3d() {
       if (!hero3d) return;
-      var w = hero3d.clientWidth;
-      var h = hero3d.clientHeight;
+      var w = hero3d.clientWidth || window.innerWidth;
+      var h = hero3d.clientHeight || window.innerHeight;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -241,7 +238,9 @@ import * as THREE from "three";
       function (entries, observer) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting) {
+            // Adds both 'visible' and 'active' to match whichever class CSS uses
             entry.target.classList.add("visible");
+            entry.target.classList.add("active");
             observer.unobserve(entry.target);
           }
         });
@@ -322,7 +321,7 @@ import * as THREE from "three";
 
   /* =======================================================================
      8. PROJECT FILTER
-     ======================================================================= */
+     ====================================================================== */
   var filterBtns = document.querySelectorAll(".filter-btn");
   var projectCards = document.querySelectorAll(".project-card");
 
@@ -368,3 +367,4 @@ import * as THREE from "three";
       if (e.key === "Escape" && modal.classList.contains("open")) closeModal();
     });
   }
+})();
