@@ -12,12 +12,6 @@
    ========================================================================= */
 
 import * as THREE from "three";
-import { createClient } from "@supabase/supabase-js";
-
-
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 (function () {
   "use strict";
@@ -374,81 +368,3 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       if (e.key === "Escape" && modal.classList.contains("open")) closeModal();
     });
   }
-
-  /* =======================================================================
-     10. CONTACT FORM — validation + Supabase submission
-     ======================================================================= */
-  var form = document.getElementById("contactForm");
-  var submitBtn = document.getElementById("submitBtn");
-  var feedback = document.getElementById("formFeedback");
-
-  if (form) {
-    var showError = function (fieldId, msg) {
-      var field = document.getElementById(fieldId).closest(".form-field");
-      field.classList.add("error");
-      var errEl = field.querySelector(".field-error");
-      if (errEl) errEl.textContent = msg;
-    };
-
-    var clearError = function (fieldId) {
-      var field = document.getElementById(fieldId).closest(".form-field");
-      field.classList.remove("error");
-    };
-
-    var validateEmail = function (email) {
-      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    };
-
-    ["name", "email", "message"].forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) {
-        el.addEventListener("input", function () { clearError(id); });
-      }
-    });
-
-    form.addEventListener("submit", async function (e) {
-      e.preventDefault();
-      feedback.classList.remove("show", "success", "error");
-      feedback.textContent = "";
-
-      var name = document.getElementById("name").value.trim();
-      var email = document.getElementById("email").value.trim();
-      var message = document.getElementById("message").value.trim();
-      var hasError = false;
-
-      if (!name) { showError("name", "// ERR: name required"); hasError = true; }
-      if (!email) { showError("email", "// ERR: email required"); hasError = true; }
-      else if (!validateEmail(email)) { showError("email", "// ERR: invalid email format"); hasError = true; }
-      if (!message) { showError("message", "// ERR: payload empty"); hasError = true; }
-
-      if (hasError) return;
-
-      submitBtn.classList.add("loading");
-      submitBtn.disabled = true;
-
-      try {
-        var { error: insertError } = await supabase
-          .from("contact_submissions")
-          .insert({ name: name, email: email, message: message });
-
-        if (insertError) throw insertError;
-
-        feedback.textContent = "// ACK: message transmitted successfully";
-        feedback.classList.add("show", "success");
-        form.reset();
-      } catch (err) {
-        feedback.textContent = "// ERR: transmission failed. retry...";
-        feedback.classList.add("show", "error");
-      } finally {
-        submitBtn.classList.remove("loading");
-        submitBtn.disabled = false;
-      }
-    });
-  }
-
-  /* =======================================================================
-     11. FOOTER YEAR
-     ======================================================================= */
-  var yearEl = document.getElementById("year");
-  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
-})();
